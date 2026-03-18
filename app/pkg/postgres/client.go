@@ -1,0 +1,43 @@
+// myapp/pkg/postgres/client.go
+package postgres
+
+import (
+    "database/sql"
+    "fmt"
+    "time"
+    
+    _ "github.com/lib/pq"
+)
+
+type Config struct {
+    Host     string
+    Port     int
+    User     string
+    Password string
+    DBName   string
+    SSLMode  string
+}
+
+func NewClient(cfg Config) (*sql.DB, error) {
+    connStr := fmt.Sprintf(
+        "host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
+        cfg.Host, cfg.Port, cfg.User, cfg.Password, cfg.DBName, cfg.SSLMode,
+    )
+    
+    db, err := sql.Open("postgres", connStr)
+    if err != nil {
+        return nil, fmt.Errorf("failed to open database: %w", err)
+    }
+    
+    // Настройки пула соединений
+    db.SetMaxOpenConns(25)
+    db.SetMaxIdleConns(25)
+    db.SetConnMaxLifetime(5 * time.Minute)
+    
+    // Проверка подключения
+    if err := db.Ping(); err != nil {
+        return nil, fmt.Errorf("failed to ping database: %w", err)
+    }
+    
+    return db, nil
+}

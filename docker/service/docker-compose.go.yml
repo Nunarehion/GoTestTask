@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  go-app:
+    build:
+      context: ../../app 
+      dockerfile: Dockerfile
+    container_name: app-go
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: development
+    volumes:
+      - ./:/app
+    networks:
+      - go-network
+
+networks:
+  go-network:
+    driver: bridge

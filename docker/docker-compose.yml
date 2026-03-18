@@ -1,0 +1,33 @@
+version: '3.8'
+
+networks:
+  db-network:
+    external: true
+    name: myapp_db-network
+
+services:
+  go-app:
+    extends:
+      file: service/docker-compose.go.yml
+      service: go-app
+    networks:
+      - db-network
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: app
+      DB_PASSWORD: app
+      DB_NAME: app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    extends:
+      file: service/docker-compose.db.yml
+      service: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
